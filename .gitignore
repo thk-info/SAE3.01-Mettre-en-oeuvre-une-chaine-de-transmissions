@@ -1,0 +1,19 @@
+# Captures IQ brutes (lourdes) : on ne versionne que les .json et les extraits _ref
+# (y compris dans les sous-dossiers captures/decodage et captures/encodage)
+captures/**/*.cf32
+captures/**/*.c64
+captures/**/*.raw
+captures/*.cf32
+captures/*.c64
+captures/*.raw
+!captures/**/*_ref.cf32
+!captures/*_ref.cf32
+
+# Fichiers generes par GNU Radio Companion
+gnuradio/*.py
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Fichiers verrou temporaires Office (Word/Excel ouverts)
+~$*

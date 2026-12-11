@@ -1,0 +1,476 @@
+options:
+  parameters:
+    author: SAE 3.01 - binome
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: 'Etape 2 : reception DIRECTE depuis le Pluto, enveloppe OOK en direct,
+      enregistrement (captures/decodage/record.cf32) ET decodage EV1527 (adresse +
+      data affichees en console). Appuyer sur un bouton de la telecommande, lire la
+      trame.'
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: Decodage
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: SAE 3.01 - Decodage OOK EV1527 (direct Pluto)
+    window_size: (1300,800)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: decim
+  id: variable
+  parameters:
+    comment: ''
+    value: '10'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [352, 8.0]
+    rotation: 0
+    state: enabled
+- name: env_rate
+  id: variable
+  parameters:
+    comment: 200 kS/s en sortie de canal
+    value: samp_rate / decim
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [448, 8.0]
+    rotation: 0
+    state: enabled
+- name: fc
+  id: variable_qtgui_range
+  parameters:
+    comment: Porteuse visee (Hz). 433.92 MHz pour cette telecommande.
+    gui_hint: 0,0,1,1
+    label: Porteuse fc (Hz)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: 433.0e6
+    step: 10e3
+    stop: 434.5e6
+    value: 433.92e6
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1280, -4.0]
+    rotation: 0
+    state: enabled
+- name: offset
+  id: variable
+  parameters:
+    comment: 'OL decale : porteuse a +250 kHz (hors raie DC du Pluto)'
+    value: 250e3
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [568, 8.0]
+    rotation: 0
+    state: enabled
+- name: rec_file
+  id: variable
+  parameters:
+    comment: Fichier d'enregistrement du signal recu
+    value: '"../captures/decodage/record.cf32"'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [696, 8.0]
+    rotation: 0
+    state: enabled
+- name: rx_gain
+  id: variable_qtgui_range
+  parameters:
+    comment: Regler pour que l'enveloppe monte nettement en salve (sans saturer)
+    gui_hint: 0,1,1,1
+    label: Gain RX (dB)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '1'
+    stop: '71'
+    value: '48'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1120, -4.0]
+    rotation: 0
+    state: enabled
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: Cadence d'echantillonnage du Pluto (2 MS/s)
+    value: 2e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [224, 8.0]
+    rotation: 0
+    state: enabled
+- name: smooth
+  id: variable_qtgui_range
+  parameters:
+    comment: Lissage de l'enveloppe (nb d'echantillons)
+    gui_hint: 0,2,1,1
+    label: Lissage enveloppe
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: int
+    start: '1'
+    step: '1'
+    stop: '40'
+    value: '6'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [920, -4.0]
+    rotation: 0
+    state: enabled
+- name: blocks_complex_to_mag_0
+  id: blocks_complex_to_mag
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 'Detection d''enveloppe OOK : |I + jQ|'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [680, 384.0]
+    rotation: 0
+    state: enabled
+- name: blocks_file_sink_0
+  id: blocks_file_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    append: 'False'
+    comment: Enregistre le signal recu (complexe 200 kS/s)
+    file: rec_file
+    type: complex
+    unbuffered: 'False'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [688, 572.0]
+    rotation: 0
+    state: enabled
+- name: blocks_file_sink_0_0
+  id: blocks_file_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    append: 'False'
+    comment: Enregistre le signal recu (complexe 200 kS/s)
+    file: rec_file
+    type: float
+    unbuffered: 'False'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1280, 364.0]
+    rotation: 0
+    state: enabled
+- name: blocks_moving_average_xx_0
+  id: blocks_moving_average_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Lissage (moyenne glissante) reglable
+    length: smooth
+    max_iter: '4000'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    scale: 1.0/smooth
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [968, 332.0]
+    rotation: 0
+    state: enabled
+- name: ev1527_rx
+  id: epy_block
+  parameters:
+    _source_code: "import numpy as np\nfrom gnuradio import gr\n\n\nclass blk(gr.sync_block):\n\
+      \    \"\"\"Decodeur ASK/OOK EV1527 : enveloppe (float) -> trame adresse+data.\n\
+      \n    EV1527 : 1 bit = 4 Te. bit0 = 1Te haut/3Te bas, bit1 = 3Te haut/1Te bas.\n\
+      \    Preambule = 1Te haut + 31Te bas (long silence entre trames).\n    24 bits\
+      \ = 20 bits adresse (C0..C19) + 4 bits data (D0..D3).\n    Le bloc accumule\
+      \ l'enveloppe, seuille (Otsu), mesure les largeurs\n    d'impulsions, decoupe\
+      \ en trames et affiche la trame majoritaire.\"\"\"\n\n    def __init__(self,\
+      \ samp_rate=200e3, window_s=0.6):\n        gr.sync_block.__init__(self, name='EV1527\
+      \ decoder',\n                               in_sig=[np.float32], out_sig=[])\n\
+      \        self.fs = float(samp_rate)\n        self.N = int(samp_rate * window_s)\n\
+      \        self.buf = np.zeros(0, dtype=np.float32)\n        self.last = None\n\
+      \n    def _otsu(self, v):\n        h, e = np.histogram(v, 256)\n        h =\
+      \ h.astype(float); c = (e[:-1] + e[1:]) / 2\n        w0 = np.cumsum(h); w1 =\
+      \ np.cumsum(h[::-1])[::-1]\n        m0 = np.cumsum(h * c) / np.maximum(w0, 1)\n\
+      \        m1 = (np.cumsum((h * c)[::-1]) / np.maximum(w1[::-1], 1))[::-1]\n \
+      \       return c[np.argmax(w0[:-1] * w1[1:] * (m0[:-1] - m1[1:]) ** 2)]\n\n\
+      \    def _decode(self, env):\n        thr = self._otsu(env)\n        b = (env\
+      \ > thr).astype(np.int8)\n        chg = np.diff(b).nonzero()[0] + 1\n      \
+      \  bnd = np.concatenate(([0], chg, [len(b)]))\n        runs = [(int(b[a]), (c\
+      \ - a) / self.fs * 1e6) for a, c in zip(bnd[:-1], bnd[1:])]\n        highs =\
+      \ np.array([d for lv, d in runs if lv == 1 and 50 < d < 5000])\n        if len(highs)\
+      \ < 10:\n            return None, None, 0, 0\n        te = float(np.median(highs[highs\
+      \ < np.percentile(highs, 50)]))\n        frames, cur = [], []\n        for lv,\
+      \ d in runs:\n            if lv == 0 and d > 8 * te:\n                if cur:\n\
+      \                    frames.append(cur); cur = []\n            else:\n     \
+      \           cur.append((lv, d))\n        if cur:\n            frames.append(cur)\n\
+      \        bits_list = []\n        for f in frames:\n            s = ''; i = 0\n\
+      \            while i + 1 < len(f):\n                (lh, dh), (ll, dl) = f[i],\
+      \ f[i + 1]\n                if lh != 1 or ll != 0:\n                    i +=\
+      \ 1; continue\n                s += '1' if dh / (dh + dl) > 0.5 else '0'\n \
+      \               i += 2\n            if len(s) >= 24:\n                bits_list.append(s[:24])\n\
+      \        if not bits_list:\n            return None, te, len(frames), 0\n  \
+      \      vals, cnts = np.unique(bits_list, return_counts=True)\n        best =\
+      \ vals[np.argmax(cnts)]\n        return best, te, len(frames), int(cnts.max())\n\
+      \n    def work(self, input_items, output_items):\n        self.buf = np.concatenate([self.buf,\
+      \ input_items[0]])\n        if len(self.buf) >= self.N:\n            env = self.buf[:self.N]\n\
+      \            self.buf = self.buf[self.N:]\n            best, te, nf, cnt = self._decode(env)\n\
+      \            if best and best != self.last:\n                addr, data = best[:20],\
+      \ best[20:]\n                print('--- Trame EV1527 ---  Te=%.0f us  (%d trames,\
+      \ x%d)' % (te, nf, cnt))\n                print('  24 bits : %s' % best)\n \
+      \               print('  Adresse : %s = 0x%05X' % (addr, int(addr, 2)))\n  \
+      \              print('  Data    : %s = 0x%X' % (data, int(data, 2)))\n     \
+      \           self.last = best\n        return len(input_items[0])\n"
+    affinity: ''
+    alias: ''
+    comment: Decodeur EV1527 (affiche la trame dans la console GRC)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: env_rate
+    window_s: '0.6'
+  states:
+    _io_cache: '(''EV1527 decoder'', ''blk'', [(''samp_rate'', ''200000.0''), (''window_s'',
+      ''0.6'')], [(''0'', ''float'', 1)], [], "Decodeur ASK/OOK EV1527 : enveloppe
+      (float) -> trame adresse+data.\n\n    EV1527 : 1 bit = 4 Te. bit0 = 1Te haut/3Te
+      bas, bit1 = 3Te haut/1Te bas.\n    Preambule = 1Te haut + 31Te bas (long silence
+      entre trames).\n    24 bits = 20 bits adresse (C0..C19) + 4 bits data (D0..D3).\n    Le
+      bloc accumule l''enveloppe, seuille (Otsu), mesure les largeurs\n    d''impulsions,
+      decoupe en trames et affiche la trame majoritaire.", [])'
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1184, 512.0]
+    rotation: 0
+    state: enabled
+- name: freq_xlating_fir_filter_xxx_0
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    center_freq: offset
+    comment: Porteuse +250 kHz -> 0 Hz, LPF 80 kHz, /10 (200 kS/s)
+    decim: decim
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    taps: firdes.low_pass(1.0, samp_rate, 80e3, 40e3)
+    type: ccc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [360, 364.0]
+    rotation: 0
+    state: enabled
+- name: iio_pluto_source_0
+  id: iio_pluto_source
+  parameters:
+    affinity: ''
+    alias: ''
+    bandwidth: int(samp_rate)
+    bbdc: 'True'
+    buffer_size: '32768'
+    comment: ADALM Pluto en RECEPTION. OL = fc - 250 kHz.
+    filter: ''
+    filter_source: '''Auto'''
+    fpass: '0'
+    frequency: int(fc - offset)
+    fstop: '0'
+    gain1: '''manual'''
+    len_tag_key: packet_len
+    manual_gain1: rx_gain
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    quadrature: 'True'
+    rfdc: 'True'
+    samplerate: int(samp_rate)
+    type: fc32
+    uri: ip:192.168.2.1
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [16, 300.0]
+    rotation: 0
+    state: enabled
+- name: note_0
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: Lancer (F6), appuyer sur un bouton de la telecommande. L'enveloppe monte
+      et la trame (adresse 0xE6CFC + data) s'affiche dans la console. Le signal est
+      aussi enregistre dans captures/decodage/record.cf32.
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [424, 104.0]
+    rotation: 0
+    state: enabled
+- name: qtgui_time_sink_x_0
+  id: qtgui_time_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'True'
+    axislabels: 'True'
+    color1: blue
+    color10: dark blue
+    color2: red
+    color3: green
+    color4: black
+    color5: cyan
+    color6: magenta
+    color7: yellow
+    color8: dark red
+    color9: dark green
+    comment: 'Enveloppe EN DIRECT : appuyer sur un bouton, la salve doit monter'
+    ctrlpanel: 'True'
+    entags: 'False'
+    grid: 'True'
+    gui_hint: 1,0,1,3
+    label1: Enveloppe OOK
+    label10: Signal 10
+    label2: Signal 2
+    label3: Signal 3
+    label4: Signal 4
+    label5: Signal 5
+    label6: Signal 6
+    label7: Signal 7
+    label8: Signal 8
+    label9: Signal 9
+    legend: 'True'
+    marker1: '-1'
+    marker10: '-1'
+    marker2: '-1'
+    marker3: '-1'
+    marker4: '-1'
+    marker5: '-1'
+    marker6: '-1'
+    marker7: '-1'
+    marker8: '-1'
+    marker9: '-1'
+    name: '"Enveloppe demodulee (trame EV1527) - direct"'
+    nconnections: '1'
+    size: '8192'
+    srate: env_rate
+    stemplot: 'False'
+    style1: '1'
+    style10: '1'
+    style2: '1'
+    style3: '1'
+    style4: '1'
+    style5: '1'
+    style6: '1'
+    style7: '1'
+    style8: '1'
+    style9: '1'
+    tr_chan: '0'
+    tr_delay: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: float
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    ylabel: Amplitude
+    ymax: '1'
+    ymin: '0'
+    yunit: '""'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1184, 236.0]
+    rotation: 0
+    state: enabled
+
+connections:
+- [blocks_complex_to_mag_0, '0', blocks_moving_average_xx_0, '0']
+- [blocks_moving_average_xx_0, '0', blocks_file_sink_0_0, '0']
+- [blocks_moving_average_xx_0, '0', ev1527_rx, '0']
+- [blocks_moving_average_xx_0, '0', qtgui_time_sink_x_0, '0']
+- [freq_xlating_fir_filter_xxx_0, '0', blocks_complex_to_mag_0, '0']
+- [freq_xlating_fir_filter_xxx_0, '0', blocks_file_sink_0, '0']
+- [iio_pluto_source_0, '0', freq_xlating_fir_filter_xxx_0, '0']
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.12.0

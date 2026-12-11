@@ -1,0 +1,41 @@
+{
+  "_comment": "Paramètres communs SAÉ 3.01 - à affiner après les premières mesures",
+  "sdr": {
+    "uri": "ip:192.168.2.1",
+    "rx_gain_db": 40,
+    "tx_attenuation_db": -30
+  },
+  "rf": {
+    "carrier_hz": 433920000,
+    "lo_offset_hz": 250000,
+    "sample_rate_hz": 2000000,
+    "decimation": 10
+  },
+  "capture": {
+    "duration_s": 2.0,
+    "directory": "captures/decodage"
+  },
+  "ook": {
+    "_comment": "Valeurs MESUREES sur la telecommande (capture record.cf32, 20/11/2026)",
+    "protocole": "EV1527",
+    "te_us": 325,
+    "debit_bit_s": 769,
+    "preamble": {"high_te": 1, "low_te": 31},
+    "bit1": {"high_te": 3, "low_te": 1},
+    "bit0": {"high_te": 1, "low_te": 3},
+    "address_bits": 20,
+    "data_bits": 4,
+    "repeat": 8
+  },
+  "telecommande": {
+    "_comment": "Adresse unique + codes boutons (data one-hot D0..D3). Mapping bouton physique a confirmer bouton par bouton.",
+    "adresse_bin": "11100110110011111100",
+    "adresse_hex": "0xE6CFC",
+    "boutons": {
+      "code_1000": {"data_bin": "1000", "trame_hex_24b": "0xE6CF8"},
+      "code_0100": {"data_bin": "0100", "trame_hex_24b": "0xE6CF4"},
+      "code_0010": {"data_bin": "0010", "trame_hex_24b": "0xE6CF2"},
+      "code_0001": {"data_bin": "0001", "trame_hex_24b": "0xE6CF1", "_note": "non encore capture"}
+    }
+  }
+}
